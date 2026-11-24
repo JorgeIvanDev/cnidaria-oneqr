@@ -8,6 +8,10 @@ A tiny, non-custodial "one QR for many chains" donation page. In the constitutio
 2. This file.
 3. The main project's `AGENTS.md` in `JorgeIvanDev/-sky-rsvp`, for shared rules and current product state.
 
+**Session protocol:** the canonical project documents live in `JorgeIvanDev/-sky-rsvp/docs/`:
+`FOUNDER_VISION.md`, `PROJECT_HISTORY.md`, `KNOWN_REGRESSIONS.md`, `VERIFIED_FEATURES.md`, `ROADMAP.md` and `RELEASE_GATES.md`.
+Consult them at the start of every session and update them with anything learned here. Never sacrifice previously verified functionality to introduce new functionality.
+
 The founder owns creative direction (names, artwork, tone, which experiences exist). Engineering owns reliability, security, privacy, testing and implementation. If a change needs a product decision, propose it; do not ship it. When uncertain, preserve the original experience and simplify the implementation.
 
 ## What the constitution means here
