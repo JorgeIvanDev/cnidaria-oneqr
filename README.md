@@ -2,6 +2,8 @@
 
 A tiny, non-custodial "one QR for many chains" donation page.
 
+> All work here follows the founder's [CNIDARIA constitution](docs/CNIDARIA-CONSTITUTION.md). See [`AGENTS.md`](AGENTS.md) for how it applies to this page.
+
 ## Quickstart
 
 ```bash
