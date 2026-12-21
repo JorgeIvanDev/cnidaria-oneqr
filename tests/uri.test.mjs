@@ -1,6 +1,10 @@
-// tests/uri.test.ts
+// tests/uri.test.mjs
 // Zero-install regression and characterization tests for src/lib/uri.ts.
-// Run: node --test tests/   (Node >= 22.18, built-in TypeScript type stripping)
+// Run: npm test  (= node --test "tests/**/*.test.mjs"; Node >= 22.18, zero installs).
+// Plain .mjs on purpose: tsconfig.json includes **/*.ts and has no
+// allowImportingTsExtensions, so a .ts test importing '../src/lib/uri.ts' would be
+// type-checked by `next build` and fail with TS5097. Node imports uri.ts itself
+// through built-in type stripping.
 //
 // uri.ts builds the payment links donors tap. It is trust-critical: a wrong
 // URI fails in the wallet or points value at the wrong place. These tests pin
@@ -9,11 +13,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildUri } from '../src/lib/uri.ts';
-import type { ChainKey } from '../src/lib/chains.ts';
 
-// Every ChainKey and the URI scheme it maps to today.
+/** Every ChainKey and the URI scheme it maps to today. */
 // Must stay in sync with the ChainKey union in src/lib/chains.ts.
-const SCHEMES: Record<ChainKey, string> = {
+const SCHEMES = {
   btc: 'bitcoin',
   bsv: 'bitcoinsv',
   bch: 'bitcoincash',
@@ -25,7 +28,7 @@ const SCHEMES: Record<ChainKey, string> = {
 };
 
 // The placeholder addresses from the hard-coded fallback in src/lib/db.ts.
-const SAMPLE: Record<ChainKey, string> = {
+const SAMPLE = {
   btc: 'bc1qEXAMPLEmikebtc',
   bsv: '1EXAMPLEmikebsv',
   bch: 'qEXAMPLEmikebch',
@@ -36,7 +39,7 @@ const SAMPLE: Record<ChainKey, string> = {
   sol: '9xyEXAMPLEmikesol',
 };
 
-const CHAINS = Object.keys(SCHEMES) as ChainKey[];
+const CHAINS = Object.keys(SCHEMES);
 
 // ---------------------------------------------------------------------------
 // Characterization: scheme per chain (current behavior, must not change)
@@ -58,7 +61,7 @@ test('exact URIs for the bare fallback addresses in db.ts', () => {
 test('EVM chains share the ethereum: scheme with no chain id (EIP-681 @chainId not emitted)', () => {
   const addr = '0x1111111111111111111111111111111111111111';
   const expected = `ethereum:${addr}`;
-  for (const chain of ['eth', 'base', 'polygon', 'arbitrum'] as const) {
+  for (const chain of ['eth', 'base', 'polygon', 'arbitrum']) {
     const uri = buildUri(chain, addr);
     assert.equal(uri, expected, chain);
     assert.ok(!uri.includes('@'), `${chain} must not carry a chain id today`);
@@ -66,7 +69,7 @@ test('EVM chains share the ethereum: scheme with no chain id (EIP-681 @chainId n
 });
 
 test('asset is ignored today: the URI is identical with or without it', () => {
-  const cases: Array<[ChainKey, string, string]> = [
+  const cases = [
     ['eth', '0xAbCDEF...ETH', 'USDC'],
     ['eth', '0xAbCDEF...ETH', 'USDT'],
     ['sol', '9xyEXAMPLEmikesol', 'USDC'],
@@ -103,7 +106,7 @@ test('an address with a different chain\'s scheme is not rewritten (wrong-chain 
 });
 
 test('unknown chain key falls back to the raw address', () => {
-  assert.equal(buildUri('doge' as ChainKey, 'DEXAMPLE'), 'DEXAMPLE');
+  assert.equal(buildUri('doge', 'DEXAMPLE'), 'DEXAMPLE');
 });
 
 test('default export is the same function', async () => {
